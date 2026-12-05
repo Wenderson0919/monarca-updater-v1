@@ -1,0 +1,31 @@
+name: Monarca - Prueba Nativa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [monarca-updater-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.1.8937393"
+
+      - name: Compilar libSAMP
+        run: |
+          cd jni
+          "$ANDROID_HOME/ndk/25.1.8937393/ndk-build" -B -j2
+
+      - name: Guardar biblioteca
+        uses: actions/upload-artifact@v4
+        with:
+          name: Monarca-Native-Test
+          path: jni/libs/armeabi-v7a/libSAMP.so
+          if-no-files-found: error
