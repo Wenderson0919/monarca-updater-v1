@@ -22,7 +22,21 @@ jobs:
 
       - name: Compilar libSAMP e gerar APK
         run: |
-          GRADLEW_PATH=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
+          ls -la
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              echo "Extraindo $z ..."
+              unzip -q -o "$z" -d extracted_src
+            fi
+          done
+
+          GRADLEW_PATH=$(find . -maxdepth 5 -name "gradlew" | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "ERRO: gradlew nao encontrado! Conteudo do repo:"
+            find . -maxdepth 3
+            exit 1
+          fi
+
           PROJ_DIR=$(dirname "$GRADLEW_PATH")
           echo "Projeto encontrado em: $PROJ_DIR"
           cd "$PROJ_DIR"
