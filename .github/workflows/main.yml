@@ -15,43 +15,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar SDK e NDK
+      - name: Instalar SDK
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "build-tools;34.0.0" "ndk;25.1.8937393"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "build-tools;34.0.0"
 
-      - name: Compilar libSAMP e gerar APK
+      - name: Gerar APK (com libSAMP original estavel)
         run: |
-          ls -la
-          for z in *.zip; do
-            if [ -f "$z" ]; then
-              echo "Extraindo $z ..."
-              unzip -q -o "$z" -d extracted_src
-            fi
-          done
-
-          GRADLEW_PATH=$(find . -maxdepth 5 -name "gradlew" | head -n 1)
-          if [ -z "$GRADLEW_PATH" ]; then
-            echo "ERRO: gradlew nao encontrado! Conteudo do repo:"
-            find . -maxdepth 3
-            exit 1
-          fi
-
-          PROJ_DIR=$(dirname "$GRADLEW_PATH")
-          echo "Projeto encontrado em: $PROJ_DIR"
-          cd "$PROJ_DIR"
-
-          cd jni
-          "$ANDROID_HOME/ndk/25.1.8937393/ndk-build" -B -j2
-          cd ..
-
-          cp jni/libs/armeabi-v7a/libSAMP.so app/src/main/jniLibs/armeabi-v7a/libSAMP.so
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Monarca-V2-Botoes-Top-APK
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          name: Monarca-V2-APK-Estavel
+          path: "app/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
